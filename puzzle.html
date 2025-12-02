@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Puzzle Game</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: #f2f2f2;
+            font-family: Arial;
+        }
+        #puzzle {
+            width: 450px;
+            height: 450px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 2px;
+            background: #121212;
+        }
+        .tile {
+           background-image: url('images/intern.jpg');
+
+            background-size: 450px 450px;
+            cursor: pointer;
+        }
+        .empty {
+            background: #222;
+            cursor: default;
+        }
+    </style>
+</head>
+<body>
+
+<div id="puzzle"></div>
+
+<script>
+    const puzzle = document.getElementById("puzzle");
+    let positions = [];
+
+    // Fill grid positions (0–8)
+    for (let i = 0; i < 9; i++) positions.push(i);
+
+    // Shuffle tiles
+    positions.sort(() => Math.random() - 0.5);
+
+    function createTile(i, index) {
+        const tile = document.createElement("div");
+        tile.classList.add("tile");
+        
+        if (i === 8) {
+            tile.classList.add("empty");
+        } else {
+            let x = (i % 3) * -150;
+            let y = Math.floor(i / 3) * -150;
+            tile.style.backgroundPosition = `${x}px ${y}px`;
+        }
+
+        tile.dataset.index = index;
+        tile.onclick = () => moveTile(index);
+
+        return tile;
+    }
+
+    function drawPuzzle() {
+        puzzle.innerHTML = "";
+        positions.forEach((i, idx) => puzzle.appendChild(createTile(i, idx)));
+    }
+
+    function moveTile(tileIndex) {
+        let emptyIndex = positions.indexOf(8);
+        let allowed = [
+            tileIndex - 1, tileIndex + 1,
+            tileIndex - 3, tileIndex + 3
+        ];
+
+        if (allowed.includes(emptyIndex)) {
+            [positions[tileIndex], positions[emptyIndex]] = 
+            [positions[emptyIndex], positions[tileIndex]];
+            drawPuzzle();
+        }
+    }
+
+    drawPuzzle();
+</script>
+
+</body>
+</html>
